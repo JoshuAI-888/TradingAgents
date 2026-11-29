@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradingAgents Portal — Finviz-style Screener Mockup (2026-09-29)</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2129; --border:#30363d; --border2:#21262d;
+    --text:#c9d1d9; --muted:#8b949e; --faint:#6e7681;
+    --green:#3fb950; --red:#f85149; --blue:#58a6ff; --blue-bg:rgba(88,166,255,.12); --orange:#f0883e; --yellow:#d29922; --purple:#a371f7;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text); font:13.5px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; padding-bottom:60px;}
+  a{color:var(--blue); text-decoration:none;}
+  .wrap{max-width:1480px; margin:0 auto; padding:0 18px;}
+  header{border-bottom:1px solid var(--border2); background:var(--panel); position:sticky; top:0; z-index:50;}
+  .hd{display:flex; align-items:center; gap:16px; padding:10px 18px; max-width:1480px; margin:0 auto;}
+  .logo{font-weight:700; font-size:15px;} .logo span{color:var(--orange);}
+  .nav{display:flex; gap:13px; color:var(--muted); font-size:13px;} .nav b{color:var(--text);}
+  .tabs{display:flex; gap:6px; margin-left:auto;}
+  .tab{padding:7px 13px; border:1px solid var(--border); border-radius:8px; color:var(--muted); cursor:pointer; font-size:13px; background:transparent;}
+  .tab.active{background:var(--blue-bg); border-color:var(--blue); color:var(--blue); font-weight:600;}
+  .legend{display:flex; gap:16px; align-items:center; padding:8px 0 2px; font-size:12px; color:var(--muted); max-width:1480px; margin:0 auto; flex-wrap:wrap;}
+  .note{padding:4px 0 12px; color:var(--faint); font-size:12px;}
+  .b-new{display:inline-block; font-size:10px; font-weight:700; letter-spacing:.4px; border-radius:4px; padding:1px 5px; vertical-align:1px; margin-left:5px; background:rgba(63,185,80,.15); color:var(--green); border:1px solid rgba(63,185,80,.4);}
+  .tag{display:inline-block; font-size:9.5px; font-weight:700; border-radius:4px; padding:0 4px; margin-left:4px; vertical-align:1px;}
+  .t-yf{color:var(--purple); border:1px solid rgba(163,113,247,.5);} .t-calc{color:var(--yellow); border:1px solid rgba(210,153,34,.5);}
+  .t-moo{color:var(--blue); border:1px solid rgba(88,166,255,.5);} .t-fe{color:var(--muted); border:1px solid var(--border);}
+  .view{display:none;} .view.active{display:block;}
+  .panel{background:var(--panel); border:1px solid var(--border2); border-radius:10px; padding:12px 14px; margin-top:14px;}
+  .row{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .btn{border:1px solid var(--border); background:var(--panel2); color:var(--text); border-radius:8px; padding:5px 11px; font-size:12.5px; cursor:pointer;}
+  .btn.primary{background:#1f6feb; border-color:#1f6feb; color:#fff; font-weight:600;}
+  .sel{border:1px solid var(--border); background:var(--panel2); color:var(--text); border-radius:8px; padding:5px 10px; font-size:12.5px; cursor:pointer;}
+  .sel b{font-weight:600;} .sel .car{color:var(--faint); margin-left:6px; font-size:11px;}
+  .switch{display:inline-flex; align-items:center; gap:6px; color:var(--muted); font-size:12.5px; cursor:pointer;}
+  .sw{width:28px; height:15px; border-radius:8px; background:#30363d; position:relative; display:inline-block;}
+  .sw::after{content:""; position:absolute; width:11px; height:11px; border-radius:50%; background:#8b949e; top:2px; left:2px;}
+  .sw.on{background:#1f6feb;} .sw.on::after{left:15px; background:#fff;}
+  .ftabs{display:flex; gap:4px; margin:10px 0 8px;}
+  .ftab{padding:5px 12px; border-radius:7px; color:var(--muted); font-size:12.5px; cursor:pointer; border:1px solid transparent;}
+  .ftab.active{background:var(--panel2); color:var(--text); border-color:var(--border); font-weight:600;}
+  .fgrid{display:grid; grid-template-columns:repeat(5, 1fr); gap:7px 14px;}
+  .fitem{display:flex; align-items:center; gap:8px; justify-content:flex-end;}
+  .fitem label{color:var(--muted); font-size:12.5px; white-space:nowrap;}
+  .dd{border:1px solid var(--border); background:var(--panel2); color:var(--text); border-radius:7px; padding:4px 9px; font-size:12px; min-width:104px; display:flex; justify-content:space-between; gap:6px; cursor:pointer;}
+  .dd .car{color:var(--faint);}
+  .dd.hot{border-color:var(--purple);}
+  .sumbar{display:flex; gap:16px; align-items:center; margin-top:10px; padding:7px 12px; background:var(--panel2); border:1px solid var(--border2); border-radius:8px; font-size:12.5px; color:var(--muted); flex-wrap:wrap;}
+  .sumbar b{color:var(--text);} .up{color:var(--green); font-weight:600;} .dn{color:var(--red); font-weight:600;}
+  .deeplink{margin-left:auto; display:flex; gap:8px; align-items:center;}
+  .deeplink code{background:#0d1117; border:1px solid var(--border2); padding:3px 8px; border-radius:6px; color:var(--blue); font-size:11.5px;}
+  table{width:100%; border-collapse:collapse; margin-top:10px; font-size:12.5px;}
+  th{text-align:right; font-weight:600; color:var(--muted); padding:7px 9px; border-bottom:1px solid var(--border); white-space:nowrap;}
+  th.l{text-align:left;}
+  td{padding:6px 9px; border-bottom:1px solid var(--border2); text-align:right; white-space:nowrap;}
+  td.l{text-align:left;}
+  td .sym{font-weight:600;}
+  td .nm{color:var(--muted);}
+  tr:hover td{background:rgba(88,166,255,.04);}
+  .pos{color:var(--green);} .neg{color:var(--red);}
+  .spark{display:inline-block; vertical-align:middle;}
+  .pager{display:flex; gap:6px; align-items:center; margin-top:10px; color:var(--muted); font-size:12.5px;}
+  .pg{border:1px solid var(--border); border-radius:6px; padding:2px 8px; cursor:pointer;}
+  .pg.cur{background:var(--blue-bg); border-color:var(--blue); color:var(--blue);}
+  .colhead{color:var(--purple); font-weight:700;}
+  h2.sec{font-size:15.5px; margin-top:18px;}
+  .muted{color:var(--muted);} .small{font-size:11.5px;}
+  .bar{height:8px; border-radius:4px; background:#0d1117; border:1px solid var(--border2); position:relative; min-width:80px; display:inline-block; vertical-align:middle;}
+  .bar i{position:absolute; left:50%; top:0; bottom:0; border-radius:4px;}
+  .foot{color:var(--faint); font-size:12px; margin-top:24px; border-top:1px solid var(--border2); padding-top:12px;}
+  .groupgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px;}
+  .gcard{background:var(--panel2); border:1px solid var(--border2); border-radius:9px; padding:10px 12px;}
+  .gcard h5{font-size:12.5px; display:flex; justify-content:space-between; margin-bottom:4px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="logo">Trading<span>Agents</span> · Portal</div>
+    <div class="nav"><b>Market Pulse</b><span>Quotes</span><span>Analyze</span><span>Ledger</span><span>Settings</span><span>Info</span></div>
+    <div class="tabs">
+      <button class="tab active" onclick="show(0,this)">① Finviz-style screener</button>
+      <button class="tab" onclick="show(1,this)">② Groups — Finviz aggregates</button>
+    </div>
+  </div>
+  <div class="wrap"><div class="legend">
+    <span>Finviz-informed proposal — same portal, reorganized Finviz-style + enriched data. Pairs with <b>mockup.html</b> (moomoo-informed views) and <b>FEATURE-GAP.md</b>.</span>
+    <span style="margin-left:auto"><span class="b-new">NEW</span> new · <span class="tag t-yf">yf</span> nightly yfinance batch · <span class="tag t-calc">calc</span> computed from stored klines/quotes · <span class="tag t-moo">moo</span> existing moomoo endpoint · <span class="tag t-fe">fe</span> frontend-only</span>
+  </div><div class="note">Static illustrative data. Existing portal features (exports, column picker, facets, saved screeners, ETF toggle, loader schedule) all stay.</div></div>
+</header>
+
+<div class="wrap">
+
+<!-- ═══ VIEW 1: FINVIZ-STYLE SCREENER ═══ -->
+<section class="view active" id="v0">
+  <div class="panel">
+    <div class="row">
+      <span class="sel"><b>My Presets</b> <span class="car">▾</span></span><span class="b-new">NEW</span>
+      <span class="sel">Order by <b>Ticker</b> <span class="car">▾</span></span>
+      <span class="sel"><b>Asc</b> <span class="car">▾</span></span>
+      <span class="sel">Signal <b>None (all stocks)</b> <span class="car">▾</span></span><span class="b-new">NEW</span>
+      <span class="sel">Tickers <b style="color:var(--faint)">NVDA, AAPL…</b> <span class="car">⏎</span></span><span class="b-new">NEW</span>
+      <span class="sel on"><b>Data:</b> YFinance <span class="car">▾</span></span><span class="b-new">NEW</span><span class="tag t-fe">fe</span>
+      <span style="flex:1"></span>
+      <button class="btn primary">＋ Add Filter</button>
+      <button class="btn">Columns (14)</button>
+      <span class="switch"><span class="sw on"></span> Filters</span><span class="tag t-fe">fe</span>
+    </div>
+
+    <div class="ftabs">
+      <span class="ftab active">Descriptive</span><span class="ftab">Fundamental <span class="b-new">NEW</span></span><span class="ftab">Technical <span class="b-new">NEW</span></span><span class="ftab">Ownership <span class="b-new">NEW</span></span><span class="ftab">All</span>
+    </div>
+    <div class="fgrid">
+      <span class="fitem"><label>Exchange</label><span class="dd">Any <span class="car">▾</span></span></span>
+      <span class="fitem"><label>Index <span class="tag t-yf">yf</span></label><span class="dd hot">S&P 500 <span class="car">▾</span></span></span>
+      <span class="fitem"><label>Sector</label><span class="dd">Technology <span class="car">▾</span></span></span>
+      <span class="fitem"><label>Industry</label><span class="dd">Any <span class="car">▾</span></span></span>
+      <span class="fitem"><label>Country <span class="tag t-yf">yf</span></label><span class="dd hot">Any <span class="car">▾</span></span></span>
+      <span class="fitem"><label>Market Cap.</label><span class="dd">Mid+ (≥2B) <span class="car">▾</span></span></span>
+      <span class="fitem"><label>Dividend Yield</label><span class="dd">Any <span class="car">▾</span></span></span>
+      <span class="fitem"><label>Short Float <span class="tag t-yf">yf</span></label><span class="dd hot">Any <span class="car">▾</span></span></span>
+      <span class="fitem"><label>Analyst Recom. <span class="tag t-moo">moo</span></label><span class="dd hot">Buy or better <span class="car">▾</span></span></span>
+      <span class="fitem"><label>Avg Volume</label><span class="dd">Over 500K <span class="car">▾</span></span></span>
+      <span class="fitem"><label>RSI (14) <span class="tag t-calc">calc</span></label><span class="dd hot">Any <span class="car">▾</span></span></span>
+      <span class="fitem"><label>Perf (Month) <span class="tag t-calc">calc</span></label><span class="dd hot">Any <span class="car">▾</span></span></span>
+      <span class="fitem"><label>SMA 50 <span class="tag t-calc">calc</span></label><span class="dd hot">Price above <span class="car">▾</span></span></span>
+      <span class="fitem"><label>Forward P/E <span class="tag t-yf">yf</span></label><span class="dd hot">Under 25 <span class="car">▾</span></span></span>
+      <span class="fitem"><label>Earnings Date <span class="tag t-yf">yf</span></label><span class="dd hot">Before May 2 <span class="car">▾</span></span></span>
+    </div>
+
+    <div class="ftabs" style="margin-top:14px">
+      <span class="ftab active">Overview</span><span class="ftab">Valuation <span class="b-new">NEW</span></span><span class="ftab">Financial <span class="b-new">NEW</span></span><span class="ftab">Ownership <span class="b-new">NEW</span></span><span class="ftab">Performance <span class="b-new">NEW</span></span><span class="ftab">Technical <span class="b-new">NEW</span></span><span class="ftab">Custom</span>
+    </div>
+
+    <div class="sumbar">
+      <span>Matched <b>212</b> · showing 212</span>
+      <span><span class="up">▲ 96</span> / <span class="dn">▼ 118</span></span>
+      <span>avg %chg <b class="dn">−0.31%</b></span>
+      <span class="small">moo quotes as of 16:10 · <b>yf batch 14h ago</b> <span class="b-new">NEW</span></span>
+      <span class="deeplink"><span class="muted small">share:</span><code>#/screener?v=overview&amp;src=yf&amp;f=idx_sp500,sec_tech,fwdpe_u25,short_u5&amp;ob=ticker,asc</code><button class="btn">Copy</button></span>
+    </div>
+
+    <table>
+      <thead><tr>
+        <th class="l">No.</th><th class="l">Ticker</th><th class="l">Company</th><th class="l">Sector</th><th class="l">Country <span class="tag t-yf">yf</span></th>
+        <th>Market Cap</th><th>P/E</th><th class="colhead">Fwd P/E <span class="tag t-yf">yf</span></th><th class="colhead">PEG <span class="tag t-yf">yf</span></th><th class="colhead">Short Float <span class="tag t-yf">yf</span></th><th class="colhead">Inst Own % <span class="tag t-yf">yf</span></th><th class="colhead">Beta <span class="tag t-yf">yf</span></th><th class="colhead">Target ↑ <span class="tag t-moo">moo</span></th><th class="colhead">Perf YTD <span class="tag t-calc">calc</span></th><th>Trend <span class="tag t-calc">calc</span></th><th>Price</th><th>Change %</th><th>Volume</th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="l">1</td><td class="l"><span class="sym">NVDA</span></td><td class="l nm">NVIDIA Corp</td><td class="l nm">Technology</td><td class="l nm">USA</td><td>3.29T</td><td>55.1</td><td>32.4</td><td>1.21</td><td class="pos">0.84%</td><td>66.3%</td><td>1.71</td><td>185.20 <span class="pos small">+18%</span></td><td class="pos">+17.8%</td><td><svg class="spark" width="86" height="20"><polyline points="0,15 12,13 24,14 36,10 48,11 60,7 72,8 86,3" fill="none" stroke="#3fb950" stroke-width="1.5"/></svg></td><td class="pos">185.20</td><td class="pos">+1.40%</td><td>219.4M</td></tr>
+        <tr><td class="l">2</td><td class="l"><span class="sym">AAPL</span></td><td class="l nm">Apple Inc</td><td class="l nm">Technology</td><td class="l nm">USA</td><td>3.41T</td><td>33.5</td><td>28.9</td><td>2.45</td><td class="pos">0.71%</td><td>61.2%</td><td>1.24</td><td>242.60 <span class="pos small">+9%</span></td><td class="pos">+14.2%</td><td><svg class="spark" width="86" height="20"><polyline points="0,12 12,14 24,11 36,12 48,9 60,10 72,6 86,5" fill="none" stroke="#3fb950" stroke-width="1.5"/></svg></td><td class="pos">242.60</td><td class="pos">+0.62%</td><td>54.1M</td></tr>
+        <tr><td class="l">3</td><td class="l"><span class="sym">AVGO</span></td><td class="l nm">Broadcom Inc</td><td class="l nm">Technology</td><td class="l nm">USA</td><td>1.08T</td><td>88.2</td><td>24.1</td><td>1.65</td><td class="pos">0.92%</td><td>78.4%</td><td>1.15</td><td>232.10 <span class="pos small">+22%</span></td><td class="pos">+21.5%</td><td><svg class="spark" width="86" height="20"><polyline points="0,17 12,15 24,16 36,12 48,9 60,10 72,5 86,2" fill="none" stroke="#3fb950" stroke-width="1.5"/></svg></td><td class="pos">232.10</td><td class="pos">+2.15%</td><td>25.7M</td></tr>
+        <tr><td class="l">4</td><td class="l"><span class="sym">AMD</span></td><td class="l nm">Adv Micro Devices</td><td class="l nm">Technology</td><td class="l nm">USA</td><td>243.5B</td><td>102.7</td><td>31.8</td><td>1.94</td><td class="neg">2.41%</td><td>69.8%</td><td>1.94</td><td>149.40 <span class="pos small">+31%</span></td><td class="neg">−3.1%</td><td><svg class="spark" width="86" height="20"><polyline points="0,4 12,6 24,5 36,9 48,12 60,11 72,15 86,16" fill="none" stroke="#f85149" stroke-width="1.5"/></svg></td><td class="neg">149.40</td><td class="neg">−1.08%</td><td>41.2M</td></tr>
+        <tr><td class="l">5</td><td class="l"><span class="sym">ADBE</span></td><td class="l nm">Adobe Inc</td><td class="l nm">Technology</td><td class="l nm">USA</td><td>236.2B</td><td>34.9</td><td>22.3</td><td>2.71</td><td class="neg">1.87%</td><td>92.5%</td><td>1.31</td><td>535.00 <span class="pos small">+26%</span></td><td class="neg">−11.2%</td><td><svg class="spark" width="86" height="20"><polyline points="0,3 12,5 24,8 36,7 48,11 60,14 72,13 86,17" fill="none" stroke="#f85149" stroke-width="1.5"/></svg></td><td class="neg">535.00</td><td class="neg">−0.44%</td><td>3.9M</td></tr>
+        <tr><td class="l">6</td><td class="l"><span class="sym">CRM</span></td><td class="l nm">Salesforce Inc</td><td class="l nm">Technology</td><td class="l nm">USA</td><td>246.8B</td><td>41.2</td><td>19.6</td><td>2.02</td><td class="pos">1.32%</td><td>80.1%</td><td>1.29</td><td>352.80 <span class="pos small">+15%</span></td><td class="pos">+8.4%</td><td><svg class="spark" width="86" height="20"><polyline points="0,14 12,12 24,13 36,10 48,11 60,8 72,9 86,6" fill="none" stroke="#3fb950" stroke-width="1.5"/></svg></td><td class="pos">352.80</td><td class="pos">+0.87%</td><td>7.2M</td></tr>
+      </tbody>
+    </table>
+    <div class="pager">← <span class="pg cur">1</span><span class="pg">2</span><span class="pg">3</span> … <span class="pg">11</span> → <span style="margin-left:10px">Rows: 20/50/100 <b>· all 212 shown</b></span><span style="margin-left:auto" class="muted small">⤓ CSV · ⤓ Excel (portal-strength exports stay — Finviz gates this behind Elite)</span></div>
+  </div>
+</section>
+
+<!-- ═══ VIEW 2: GROUPS ═══ -->
+<section class="view" id="v1">
+  <div class="panel">
+    <div class="row">
+      <span class="sel"><b>Group:</b> Sector <span class="car">▾</span></span><span class="b-new">NEW</span>
+      <span class="sel"><b>Order by:</b> Name <span class="car">▾</span></span>
+      <span class="sel"><b>Asc</b> <span class="car">▾</span></span>
+      <span class="ftabs" style="margin:0 0 0 10px">
+        <span class="ftab active">Overview</span><span class="ftab">Performance <span class="b-new">NEW</span></span><span class="ftab">Perf Chart <span class="b-new">NEW</span></span><span class="ftab">Treemap <span class="b-new">NEW</span></span>
+      </span>
+      <span style="margin-left:auto" class="muted small">computed from stored universe + nightly batch — no extra vendor calls at view time <span class="tag t-calc">calc</span><span class="tag t-moo">moo</span></span>
+    </div>
+
+    <table>
+      <thead><tr>
+        <th class="l">No.</th><th class="l">Group</th><th>Stocks</th><th>Σ Market Cap</th><th>Div Yield <span class="tag t-yf">yf</span></th><th>P/E</th><th class="colhead">Fwd P/E <span class="tag t-yf">yf</span></th><th class="colhead">PEG <span class="tag t-yf">yf</span></th><th>Debt/Equity</th><th class="colhead">Float Short <span class="tag t-yf">yf</span></th><th class="colhead">Recom <span class="tag t-moo">moo</span></th><th>Change %</th><th>Σ Volume</th><th></th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="l">1</td><td class="l"><span class="sym">Technology</span></td><td>796</td><td>35,217B</td><td>0.53%</td><td>32.8</td><td>22.1</td><td>1.84</td><td>0.52</td><td>4.08%</td><td class="pos">1.57</td><td class="neg">−0.91%</td><td>2.25B</td><td class="l"><a href="#">Open in screener →</a></td></tr>
+        <tr><td class="l">2</td><td class="l"><span class="sym">Financial</span></td><td>1123</td><td>14,306B</td><td>1.96%</td><td>14.5</td><td>13.5</td><td>1.19</td><td>1.83</td><td>2.01%</td><td>2.03</td><td class="neg">−1.08%</td><td>1.37B</td><td class="l"><a href="#">Open in screener →</a></td></tr>
+        <tr><td class="l">3</td><td class="l"><span class="sym">Healthcare</span></td><td>1052</td><td>9,308B</td><td>1.42%</td><td>32.4</td><td>18.5</td><td>2.19</td><td>0.86</td><td>6.48%</td><td>1.79</td><td class="neg">−0.37%</td><td>1.30B</td><td class="l"><a href="#">Open in screener →</a></td></tr>
+        <tr><td class="l">4</td><td class="l"><span class="sym">Consumer Cyclical</span></td><td>529</td><td>8,621B</td><td>0.85%</td><td>23.4</td><td>19.3</td><td>1.17</td><td>1.13</td><td>5.69%</td><td>1.76</td><td class="neg">−1.48%</td><td>1.13B</td><td class="l"><a href="#">Open in screener →</a></td></tr>
+        <tr><td class="l">5</td><td class="l"><span class="sym">Energy</span></td><td>252</td><td>4,790B</td><td>3.46%</td><td>13.8</td><td>12.0</td><td>0.88</td><td>0.69</td><td>3.61%</td><td>2.10</td><td class="pos">+0.14%</td><td>636M</td><td class="l"><a href="#">Open in screener →</a></td></tr>
+        <tr><td class="l">6</td><td class="l"><span class="sym">Utilities</span></td><td>107</td><td>1,638B</td><td>3.29%</td><td>17.5</td><td>14.9</td><td>1.64</td><td>1.83</td><td>2.96%</td><td>2.06</td><td class="neg">−0.71%</td><td>253M</td><td class="l"><a href="#">Open in screener →</a></td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="sec">Performance chart gallery <span class="muted small">— 1D / 1W / 1M / 3M / YTD bars per group (Finviz “Performance Chart” equivalent)</span></h2>
+    <div class="groupgrid">
+      <div class="gcard"><h5>1 Day %chg</h5><span class="bar"><i style="left:50%;width:30%;background:var(--green)"></i></span> <span class="small">Tech +0.9</span><br><span class="bar"><i style="left:50%;width:6%;background:var(--green)"></i></span> <span class="small">Fin +0.2</span><br><span class="bar"><i style="left:50%;width:22%;background:var(--red)"></i></span> <span class="small">Cons −0.7</span><br><span class="bar"><i style="left:50%;width:38%;background:var(--red)"></i></span> <span class="small">Energy −1.1</span></div>
+      <div class="gcard"><h5>1 Week %chg</h5><span class="bar"><i style="left:50%;width:34%;background:var(--green)"></i></span> <span class="small">Tech +2.4</span><br><span class="bar"><i style="left:50%;width:12%;background:var(--green)"></i></span> <span class="small">Health +0.8</span><br><span class="bar"><i style="left:50%;width:18%;background:var(--red)"></i></span> <span class="small">Fin −1.2</span><br><span class="bar"><i style="left:50%;width:30%;background:var(--red)"></i></span> <span class="small">Cons −2.1</span></div>
+      <div class="gcard"><h5>1 Month %chg</h5><span class="bar"><i style="left:50%;width:40%;background:var(--green)"></i></span> <span class="small">Tech +5.8</span><br><span class="bar"><i style="left:50%;width:20%;background:var(--green)"></i></span> <span class="small">Comm +2.9</span><br><span class="bar"><i style="left:50%;width:26%;background:var(--red)"></i></span> <span class="small">Health −3.8</span><br><span class="bar"><i style="left:50%;width:44%;background:var(--red)"></i></span> <span class="small">Cons −6.4</span></div>
+    </div>
+
+    <div class="sumbar" style="margin-top:16px">
+      <span>Drill-through:</span><span class="chip-like">Group row → screener pre-filtered to that industry <span class="b-new">NEW</span></span>
+      <span class="muted small">Group selector mirrors Finviz: Sector · Industry · Industry-within-sector (×11) · Country · Capitalization</span>
+    </div>
+  </div>
+</section>
+
+<div class="foot">
+  Mockup only — illustrative values. Companion to <b>mockup.html</b> (moomoo-informed views) and <b>FEATURE-GAP.md</b> (full three-way inventory, feasibility, phased plan). Nothing is implemented without your approval.
+</div>
+</div>
+<script>
+function show(i, btn){
+  document.querySelectorAll('.view').forEach((v,k)=>v.classList.toggle('active',k===i));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>

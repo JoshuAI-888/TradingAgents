@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradingAgents Portal — Screener Parity Mockup (2026-09-29)</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2129; --border:#30363d; --border2:#21262d;
+    --text:#c9d1d9; --muted:#8b949e; --faint:#6e7681;
+    --green:#3fb950; --green-bg:rgba(63,185,80,.12); --red:#f85149; --red-bg:rgba(248,81,73,.12);
+    --blue:#58a6ff; --blue-bg:rgba(88,166,255,.12); --orange:#f0883e; --yellow:#d29922;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text); font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; padding-bottom:60px;}
+  a{color:var(--blue); text-decoration:none;}
+  .wrap{max-width:1400px; margin:0 auto; padding:0 20px;}
+
+  /* ── header ─────────────────────────────── */
+  header{border-bottom:1px solid var(--border2); background:var(--panel); position:sticky; top:0; z-index:50;}
+  .hd{display:flex; align-items:center; gap:16px; padding:10px 20px; max-width:1400px; margin:0 auto;}
+  .logo{font-weight:700; font-size:15px; letter-spacing:.2px;}
+  .logo span{color:var(--orange);}
+  .nav{display:flex; gap:14px; color:var(--muted); font-size:13px;}
+  .nav b{color:var(--text); font-weight:600;}
+  .tabs{display:flex; gap:6px; margin-left:auto;}
+  .tab{padding:7px 14px; border:1px solid var(--border); border-radius:8px; color:var(--muted); cursor:pointer; font-size:13px; background:transparent;}
+  .tab.active{background:var(--blue-bg); border-color:var(--blue); color:var(--blue); font-weight:600;}
+  .legend{display:flex; gap:14px; align-items:center; padding:8px 0 0; font-size:12px; color:var(--muted); max-width:1400px; margin:0 auto;}
+  .legend .lg{display:flex; gap:12px; margin-left:auto;}
+  .note{padding:6px 0 14px; color:var(--faint); font-size:12px;}
+
+  /* badges */
+  .b-new,.b-chg{display:inline-block; font-size:10px; font-weight:700; letter-spacing:.4px; border-radius:4px; padding:1px 5px; vertical-align:2px; margin-left:6px;}
+  .b-new{background:rgba(63,185,80,.15); color:var(--green); border:1px solid rgba(63,185,80,.4);}
+  .b-chg{background:var(--blue-bg); color:var(--blue); border:1px solid rgba(88,166,255,.4);}
+
+  /* ── panels & controls ──────────────────── */
+  .panel{background:var(--panel); border:1px solid var(--border2); border-radius:10px; padding:14px 16px; margin-top:14px;}
+  .view{display:none;} .view.active{display:block;}
+  .row{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .btn{border:1px solid var(--border); background:var(--panel2); color:var(--text); border-radius:8px; padding:6px 12px; font-size:13px; cursor:pointer;}
+  .btn.primary{background:#1f6feb; border-color:#1f6feb; color:#fff; font-weight:600;}
+  .btn.ghost{background:transparent;}
+  .btn.on{border-color:var(--blue); color:var(--blue); background:var(--blue-bg);}
+  .sel{border:1px solid var(--border); background:var(--panel2); color:var(--text); border-radius:8px; padding:6px 10px; font-size:13px; cursor:pointer;}
+  .sel b{font-weight:600;}
+  .sel .car{color:var(--faint); margin-left:6px; font-size:11px;}
+  .switch{display:inline-flex; align-items:center; gap:6px; color:var(--muted); font-size:13px; cursor:pointer;}
+  .sw{width:30px; height:16px; border-radius:8px; background:#30363d; position:relative; display:inline-block;}
+  .sw::after{content:""; position:absolute; width:12px; height:12px; border-radius:50%; background:#8b949e; top:2px; left:2px;}
+  .sw.on{background:#1f6feb;} .sw.on::after{left:16px; background:#fff;}
+
+  .chip{display:inline-flex; align-items:center; gap:6px; background:var(--panel2); border:1px solid var(--border); border-radius:8px; padding:4px 8px; font-size:12.5px;}
+  .chip .x{color:var(--faint); cursor:pointer;}
+  .chip .fld{color:var(--muted);}
+
+  /* summary bar */
+  .sumbar{display:flex; gap:18px; align-items:center; margin-top:12px; padding:8px 12px; background:var(--panel2); border:1px solid var(--border2); border-radius:8px; font-size:13px; color:var(--muted); flex-wrap:wrap;}
+  .sumbar b{color:var(--text);}
+  .up{color:var(--green); font-weight:600;} .dn{color:var(--red); font-weight:600;}
+  .deeplink{margin-left:auto; display:flex; gap:8px; align-items:center;}
+  .deeplink code{background:#0d1117; border:1px solid var(--border2); padding:3px 8px; border-radius:6px; color:var(--blue); font-size:12px;}
+
+  /* table */
+  table{width:100%; border-collapse:collapse; margin-top:12px; font-size:13px;}
+  th{ text-align:right; font-weight:600; color:var(--muted); padding:8px 10px; border-bottom:1px solid var(--border); white-space:nowrap; position:relative;}
+  th.l{text-align:left;}
+  th .info{display:inline-flex; width:13px; height:13px; border:1px solid var(--faint); border-radius:50%; color:var(--faint); font-size:9px; align-items:center; justify-content:center; margin-left:5px; cursor:help;}
+  th .tip{display:none; position:absolute; top:100%; right:0; z-index:40; width:250px; background:#010409; border:1px solid var(--border); border-radius:8px; padding:8px 10px; color:var(--text); font-weight:400; font-size:12px; text-align:left; box-shadow:0 8px 24px rgba(0,0,0,.5);}
+  th:hover .tip{display:block;}
+  th .precol{font-size:10px; color:var(--orange); border:1px solid rgba(240,136,62,.5); border-radius:4px; padding:0 4px; margin-left:5px;}
+  td{padding:7px 10px; border-bottom:1px solid var(--border2); text-align:right; white-space:nowrap;}
+  td.l{text-align:left;} td .sym{font-weight:600; color:var(--text);}
+  td .nm{color:var(--muted);}
+  tr:hover td{background:rgba(88,166,255,.04);}
+  .pos{color:var(--green);} .neg{color:var(--red);}
+  .star{color:var(--faint); cursor:pointer; font-size:15px;}
+  .star.on{color:var(--yellow);}
+  .pager{display:flex; gap:6px; align-items:center; margin-top:12px; color:var(--muted); font-size:13px;}
+  .pg{border:1px solid var(--border); border-radius:6px; padding:3px 9px; cursor:pointer;}
+  .pg.cur{background:var(--blue-bg); border-color:var(--blue); color:var(--blue);}
+
+  /* rail */
+  .grid2{display:grid; grid-template-columns:1fr 280px; gap:16px;}
+  .rail .card{border:1px solid var(--border2); border-radius:10px; padding:12px; margin-top:12px; background:var(--panel);}
+  .rail h4{font-size:13.5px; margin-bottom:8px; display:flex; justify-content:space-between;}
+  .rail h4 .arr{color:var(--faint);}
+  .t3{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; font-size:12.5px;}
+
+  /* modal mock */
+  .modal-wrap{position:relative; margin-top:14px;}
+  .modal{background:#0b0f14; border:1px solid var(--border); border-radius:12px; box-shadow:0 20px 60px rgba(0,0,0,.6); max-width:980px; margin:0 auto; overflow:hidden;}
+  .modal .mhd{display:flex; align-items:center; gap:14px; padding:14px 18px; border-bottom:1px solid var(--border2);}
+  .modal .mhd h3{font-size:16px;}
+  .msearch{margin-left:8px; border:1px solid var(--border); background:var(--panel2); border-radius:8px; padding:6px 12px; width:230px; color:var(--muted); font-size:13px;}
+  .mbody{display:grid; grid-template-columns:1fr 230px; min-height:430px;}
+  .mlist{padding:12px 18px; border-right:1px solid var(--border2);}
+  .mtabs{display:flex; gap:18px; border-bottom:1px solid var(--border2); margin-bottom:10px;}
+  .mtab{padding:8px 2px; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent;}
+  .mtab.active{color:var(--text); border-bottom-color:var(--orange); font-weight:600;}
+  .grp{color:var(--muted); font-size:12px; letter-spacing:.5px; text-transform:uppercase; margin:14px 0 6px;}
+  .fields{display:grid; grid-template-columns:repeat(3,1fr); gap:6px 18px;}
+  .fld-item{padding:7px 8px; border-radius:7px; cursor:pointer; border:1px solid transparent; display:flex; align-items:center; gap:6px;}
+  .fld-item:hover{background:var(--panel2); border-color:var(--border2);}
+  .fld-item.selctd{border-color:var(--blue); background:var(--blue-bg);}
+  .fld-item.dis{color:var(--faint);}
+  .fld-item .info{display:inline-flex; width:13px; height:13px; border:1px solid var(--faint); border-radius:50%; color:var(--faint); font-size:9px; align-items:center; justify-content:center;}
+  .prem{font-size:9.5px; font-weight:700; letter-spacing:.4px; color:var(--orange); border:1px solid rgba(240,136,62,.5); border-radius:4px; padding:0 4px; margin-left:auto;}
+  .prem.free{color:var(--green); border-color:rgba(63,185,80,.5);}
+  .mrail{padding:12px 16px;}
+  .mrail h5{color:var(--muted); font-size:12px; margin-bottom:8px;}
+  .mrail .chip{margin-bottom:6px; display:flex;}
+  .mm-minmax{margin:4px 0 10px 8px; display:flex; gap:6px; align-items:center; color:var(--muted); font-size:12.5px;}
+  .mm-minmax input{width:84px; background:var(--panel2); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:4px 8px; font-size:12.5px;}
+  .mft{display:flex; justify-content:flex-end; gap:8px; padding:12px 18px; border-top:1px solid var(--border2);}
+
+  /* breakdowns */
+  .hm{display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:12px;}
+  .tile{border-radius:9px; padding:12px; min-height:86px; display:flex; flex-direction:column; justify-content:space-between; border:1px solid rgba(255,255,255,.06);}
+  .tile h5{font-size:13px; font-weight:600;}
+  .tile .v{font-size:17px; font-weight:700;}
+  .tile .c{font-size:11.5px; opacity:.85;}
+  .g-bg{background:linear-gradient(160deg, rgba(63,185,80,.55), rgba(63,185,80,.18));}
+  .g-bg2{background:linear-gradient(160deg, rgba(63,185,80,.32), rgba(63,185,80,.10));}
+  .r-bg{background:linear-gradient(160deg, rgba(248,81,73,.5), rgba(248,81,73,.15));}
+  .r-bg2{background:linear-gradient(160deg, rgba(248,81,73,.28), rgba(248,81,73,.09));}
+  .n-bg{background:linear-gradient(160deg, rgba(139,148,158,.25), rgba(139,148,158,.08));}
+  .concepts{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;}
+  .cchip{border:1px solid var(--border); background:var(--panel2); border-radius:16px; padding:5px 12px; font-size:12.5px; cursor:pointer;}
+  .cchip b{font-weight:600;}
+  .bar{height:8px; border-radius:4px; background:#0d1117; border:1px solid var(--border2); position:relative; min-width:90px; display:inline-block; vertical-align:middle;}
+  .bar i{position:absolute; left:50%; top:0; bottom:0; border-radius:3px;}
+  h2.sec{font-size:16px; margin-top:26px;}
+  .muted{color:var(--muted);} .small{font-size:12px;}
+  .crumbs{color:var(--muted); font-size:13px; margin-top:16px;}
+  .crumbs b{color:var(--text);}
+  .h1{font-size:26px; font-weight:700; margin-top:6px;}
+  .sel-chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;}
+  .foot{color:var(--faint); font-size:12px; margin-top:26px; border-top:1px solid var(--border2); padding-top:12px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <div class="logo">Trading<span>Agents</span> · Portal</div>
+    <div class="nav"><b>Market Pulse</b><span>Quotes</span><span>Analyze</span><span>Ledger</span><span>Settings</span><span>Info</span></div>
+    <div class="tabs">
+      <button class="tab active" onclick="show(0,this)">① Screener (upgraded)</button>
+      <button class="tab" onclick="show(1,this)">② Add-Filter modal</button>
+      <button class="tab" onclick="show(2,this)">③ Breakdowns (new)</button>
+      <button class="tab" onclick="show(3,this)">④ Preset deep-link page</button>
+    </div>
+  </div>
+  <div class="wrap"><div class="legend">
+    <span>Proposal mockup — screener parity with moomoo.com/screener + leapfrog items. Static illustrative data.</span>
+    <span class="lg"><span class="b-new">NEW</span> doesn't exist today &nbsp;&nbsp;<span class="b-chg">CHANGED</span> behavior change</span>
+  </div><div class="note">Existing portal features (exports, column picker, facets, saved screeners, ETF toggle, universe loader) are omitted from some views for clarity — they all stay.</div></div>
+</header>
+
+<div class="wrap">
+
+<!-- ═══════════ VIEW 1: SCREENER ═══════════ -->
+<section class="view active" id="v0">
+  <div class="panel">
+    <div class="row">
+      <span class="sel"><b>Market:</b> US <span class="car">▾</span></span>
+      <span class="sel on"><b>Exchange:</b> NASDAQ, NYSE <span class="car">▾</span></span><span class="b-new">NEW</span>
+      <span class="sel on"><b>Industry:</b> Semiconductors, Banks <span class="car">▾</span></span><span class="b-new">NEW</span>
+      <span class="sel"><b>Concepts:</b> All <span class="car">▾</span></span><span class="b-new">NEW</span>
+      <span class="switch"><span class="sw"></span> Watchlist only</span>
+      <span class="switch"><span class="sw on"></span> Include ETFs</span>
+      <span style="flex:1"></span>
+      <button class="btn primary">＋ Add Filter</button>
+      <button class="btn">Columns (12)</button>
+      <button class="btn ghost">Reset all</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span class="chip"><span class="fld">Market Cap</span> ≥ 300M ~ ≤ 2B <span class="x">✕</span></span>
+      <span class="chip"><span class="fld">Industry</span> = Semiconductors <span class="x">✕</span></span><span class="b-new">NEW</span>
+      <span class="chip"><span class="fld">Exchange</span> = NASDAQ <span class="x">✕</span></span><span class="b-new">NEW</span>
+      <span class="chip"><span class="fld">Preset</span> Penny Stocks <span class="x">✕</span></span>
+    </div>
+    <div class="sumbar"><span class="b-new" style="margin:0 0 0 0">NEW</span>
+      <span>Matched <b>1,284</b> · showing 500</span>
+      <span><span class="up">▲ 612</span> / <span class="dn">▼ 655</span></span>
+      <span>avg %chg <b class="up">+0.42%</b></span>
+      <span>median cap <b>$1.1B</b></span>
+      <span class="deeplink"><span class="muted small">share this view:</span><code>#/screener?m=US&amp;f=mcap:300M-2B,ind:semis&amp;preset=penny-stocks</code><button class="btn ghost small">Copy</button></span>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <table>
+          <thead><tr>
+            <th class="l">No.</th><th class="l">Symbol</th><th class="l">Stock Name</th>
+            <th>Price <span class="info">i<span class="tip">Last trade price (USD), delayed per vendor feed.</span></span></th>
+            <th>% Chg</th><th>Chg</th><th>Market Cap</th><th>Volume</th><th>P/E (TTM)</th>
+            <th>Net Profit GR (YOY) <span class="precol">PRESET</span><span class="b-new">NEW</span><span class="info">i<span class="tip">Column auto-added because the applied preset filters on it — shows why each row qualified.</span></span></th>
+            <th>Debt/Asset <span class="precol">PRESET</span></th>
+            <th>★</th>
+          </tr></thead>
+          <tbody>
+            <tr><td class="l">1</td><td class="l"><span class="sym">NVMI</span></td><td class="l nm">Nova Ltd</td><td>214.30</td><td class="pos">+4.12%</td><td class="pos">+8.47</td><td>7.31B</td><td>612.4K</td><td>24.8</td><td class="pos">38.5%</td><td>21.3%</td><td class="star">★</td></tr>
+            <tr><td class="l">2</td><td class="l"><span class="sym">CAMT</span></td><td class="l nm">Camtek Ltd</td><td>88.15</td><td class="pos">+3.40%</td><td class="pos">+2.90</td><td>4.10B</td><td>1.02M</td><td>27.1</td><td class="pos">31.2%</td><td>18.9%</td><td class="star">☆</td></tr>
+            <tr><td class="l">3</td><td class="l"><span class="sym">SEER</span></td><td class="l nm">Seer Inc</td><td>2.030</td><td class="pos">+6.28%</td><td class="pos">+0.120</td><td>112.4M</td><td>699.1K</td><td>—</td><td class="pos">15.0%</td><td>12.4%</td><td class="star">☆</td></tr>
+            <tr><td class="l">4</td><td class="l"><span class="sym">VIOT</span></td><td class="l nm">Viomi Technology</td><td>1.590</td><td class="pos">+17.78%</td><td class="pos">+0.240</td><td>107.0M</td><td>769.4K</td><td>9.3</td><td class="pos">137.5%</td><td>35.9%</td><td class="star">★</td></tr>
+            <tr><td class="l">5</td><td class="l"><span class="sym">MWYN</span></td><td class="l nm">Marwynn</td><td>1.075</td><td class="pos">+11.36%</td><td class="pos">+0.110</td><td>21.7M</td><td>18.2K</td><td>—</td><td class="pos">10.9%</td><td>14.2%</td><td class="star">☆</td></tr>
+            <tr><td class="l">6</td><td class="l"><span class="sym">RFL</span></td><td class="l nm">Rafael Holdings</td><td>2.020</td><td class="neg">−4.12%</td><td class="neg">−0.080</td><td>105.0M</td><td>66.5K</td><td>—</td><td class="pos">52.9%</td><td>13.8%</td><td class="star">☆</td></tr>
+            <tr><td class="l">7</td><td class="l"><span class="sym">SCYX</span></td><td class="l nm">Scynexis</td><td>0.864</td><td class="neg">−2.70%</td><td class="neg">−0.024</td><td>45.9M</td><td>7.77M</td><td>—</td><td class="neg">−8.1%</td><td>16.4%</td><td class="star">☆</td></tr>
+          </tbody>
+        </table>
+        <div class="pager">« <span class="pg">‹</span> <span class="pg cur">1</span><span class="pg">2</span><span class="pg">3</span><span class="pg">4</span><span class="pg">5</span> … <span class="pg">50</span> <span class="pg">›</span> » <span style="margin-left:10px">Page size: 500</span></div>
+      </div>
+      <div class="rail">
+        <div class="card"><h4>Recommended Screeners <span class="arr">›</span></h4>
+          <div class="t3"><div><div class="muted small">VIOT</div><div class="pos">+17.78%</div></div><div><div class="muted small">MWYN</div><div class="pos">+11.36%</div></div><div><div class="muted small">HLP</div><div class="pos">+8.14%</div></div></div>
+        </div>
+        <div class="card"><h4>Penny Stocks <span class="arr">›</span></h4><div class="muted small">Stock Price ≤ $5 · Market Cap ≤ $300M · 30-Day Adv Volume ≥ 100K · Rev Growth ≥ 10% · NI Growth &gt; 5% · Debt/Assets ≤ 40%<span class="b-new">NEW</span></div></div>
+        <div class="card"><h4>Warren Buffett Strategy <span class="arr">›</span></h4><div class="muted small">Float Cap ≥ $500M · NI Growth ≥ 10% · Gross Margin ≥ 50% · OP/EBT ≥ 70% · ROE Growth ≥ 20%<span class="b-new">NEW</span></div></div>
+        <div class="card"><h4>ⓘ Column glossary <span class="b-new">NEW</span></h4><div class="muted small">Hover any ⓘ header for a plain-English definition of the metric and its source.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ VIEW 2: ADD FILTER MODAL ═══════════ -->
+<section class="view" id="v1">
+  <div class="modal-wrap">
+    <div class="modal">
+      <div class="mhd"><h3>Add Filter</h3><span class="msearch">🔍 Search fields…<span class="b-new">NEW</span></span>
+        <span style="margin-left:auto; color:var(--faint); cursor:pointer;">✕</span></div>
+      <div class="mbody">
+        <div class="mlist">
+          <div class="mtabs">
+            <span class="mtab active">Quotes</span>
+            <span class="mtab" style="color:var(--text)">Technical <span class="b-new">NOW LIVE</span></span>
+            <span class="mtab" style="color:var(--text)">Financial <span class="b-new">NOW LIVE</span></span>
+          </div>
+          <div class="grp">Quotes</div>
+          <div class="fields">
+            <span class="fld-item selctd">Market Cap</span><span class="fld-item">Float Cap</span><span class="fld-item">Free Float <span class="b-new">NEW</span></span>
+            <span class="fld-item">Shares Outstanding</span><span class="fld-item">P/E (Static)</span><span class="fld-item">P/E (TTM)</span>
+            <span class="fld-item selctd">P/B</span><span class="fld-item">P/S (TTM) <span class="b-new">NEW</span></span><span class="fld-item">Price/Cash Flow (TTM) <span class="b-new">NEW</span></span>
+            <span class="fld-item">Volume Ratio <span class="info">i</span></span><span class="fld-item">New High <span class="info">i</span></span><span class="fld-item">New Low <span class="info">i</span></span>
+            <span class="fld-item">Price</span><span class="fld-item">% Chg</span><span class="fld-item">Bid/Ask Ratio (%)</span>
+            <span class="fld-item">Turnover</span><span class="fld-item">Volume</span><span class="fld-item">Turnover% <span class="info">i</span></span>
+            <span class="fld-item">Range %</span><span class="fld-item">Div Yield TTM</span><span class="fld-item">EPS</span>
+          </div>
+          <div class="grp">Technical — configurable, mirrors moomoo <span class="b-new">NEW</span></div>
+          <div class="fld-item selctd" style="display:inline-flex">RSI <span class="info">i</span></div>
+          <div class="mm-minmax">Daily RSI <input value="14" style="width:46px"> &gt; <input value="50" style="width:60px"> <span class="muted small">(period / threshold)</span></div>
+          <div class="fields">
+            <span class="fld-item">MA <span class="info">i</span></span><span class="fld-item">EMA <span class="info">i</span></span><span class="fld-item">KDJ <span class="info">i</span></span>
+            <span class="fld-item">MACD <span class="info">i</span></span><span class="fld-item">BOLL <span class="info">i</span></span><span class="fld-item dis">New Low N-day</span>
+          </div>
+          <div class="grp">Financial — Fundamentals (free)</div>
+          <div class="fields">
+            <span class="fld-item">Net Profit</span><span class="fld-item">Net Profit GR (YOY)</span><span class="fld-item">Revenue</span>
+            <span class="fld-item">Revenue GR (YOY)</span><span class="fld-item">Gross Margin</span><span class="fld-item selctd">Net Margin</span>
+            <span class="fld-item">Debt to Asset Ratio</span><span class="fld-item">ROE</span><span class="fld-item">EPS YOY Growth</span>
+          </div>
+          <div class="grp">Financial — extended groups</div>
+          <div class="fields">
+            <span class="fld-item">ROA TTM <span class="prem free">INCLUDED</span></span><span class="fld-item">Current Ratio <span class="prem free">INCLUDED</span></span><span class="fld-item">Quick Ratio <span class="prem free">INCLUDED</span></span>
+            <span class="fld-item">FCF to Sales <span class="prem free">INCLUDED</span></span><span class="fld-item">Asset Turnover <span class="prem free">INCLUDED</span></span><span class="fld-item">Cash Conv. Cycle <span class="prem free">INCLUDED</span></span>
+            <span class="fld-item">Total Assets YOY <span class="prem free">INCLUDED</span></span><span class="fld-item">Basic EPS <span class="prem free">INCLUDED</span></span><span class="fld-item">OCF/Sales <span class="prem free">INCLUDED</span></span>
+          </div>
+          <div class="muted small" style="margin-top:10px">Moomoo gates these behind Premium on web; our server-side execution already runs them. Badge kept honest: “INCLUDED”.</div>
+        </div>
+        <div class="mrail">
+          <h5>SELECTED (3)</h5>
+          <span class="chip"><span class="fld">Market Cap</span> 300M–2B <span class="x">✕</span></span>
+          <span class="chip"><span class="fld">P/B</span> 0–1.5 <span class="x">✕</span></span>
+          <span class="chip"><span class="fld">RSI 14</span> &gt; 50 <span class="x">✕</span></span>
+          <div class="muted small" style="margin-top:14px">Fields you pick land here first; Confirm applies them as chips on the screener. Empty picks are dropped.</div>
+          <div class="muted small" style="margin-top:14px">Every field carries an ⓘ definition (same glossary as column headers).</div>
+        </div>
+      </div>
+      <div class="mft"><button class="btn ghost">Cancel</button><button class="btn primary">Confirm</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ VIEW 3: BREAKDOWNS ═══════════ -->
+<section class="view" id="v2">
+  <div class="panel">
+    <div class="row"><h2 class="sec" style="margin:0">Breakdowns <span class="b-new">NEW VIEW</span></h2>
+      <span class="muted small" style="margin-left:10px">Computed from the stored universe (13.5k rows) + plate mapping — no new vendor calls. Moomoo's web has no equivalent; this leapfrogs it.</span>
+      <span style="flex:1"></span><span class="sel"><b>Market:</b> US <span class="car">▾</span></span><span class="sel"><b>Group by:</b> Industry <span class="car">▾</span></span></div>
+
+    <div class="hm">
+      <div class="tile g-bg"><h5>Semiconductors</h5><span class="v">+2.84%</span><span class="c">61 stocks · ▲44 ▼17</span></div>
+      <div class="tile g-bg2"><h5>Banks – Regional</h5><span class="v">+0.91%</span><span class="c">248 stocks · ▲141 ▼107</span></div>
+      <div class="tile n-bg"><h5>Software – Infra</h5><span class="v">+0.12%</span><span class="c">173 stocks · ▲88 ▼85</span></div>
+      <div class="tile r-bg2"><h5>Pharmaceuticals</h5><span class="v">−0.64%</span><span class="c">312 stocks · ▲129 ▼183</span></div>
+      <div class="tile g-bg2"><h5>Aerospace &amp; Defense</h5><span class="v">+1.37%</span><span class="c">54 stocks · ▲37 ▼17</span></div>
+      <div class="tile r-bg"><h5>Auto Manufacturers</h5><span class="v">−1.92%</span><span class="c">38 stocks · ▲9 ▼29</span></div>
+      <div class="tile g-bg2"><h5>Oil &amp; Gas E&amp;P</h5><span class="v">+1.08%</span><span class="c">96 stocks · ▲61 ▼35</span></div>
+      <div class="tile n-bg"><h5>Asset Management</h5><span class="v">−0.05%</span><span class="c">141 stocks · ▲70 ▼71</span></div>
+      <div class="tile r-bg2"><h5>Retail – Defensive</h5><span class="v">−0.47%</span><span class="c">87 stocks · ▲38 ▼49</span></div>
+      <div class="tile g-bg"><h5>Utilities – Renewable</h5><span class="v">+2.19%</span><span class="c">43 stocks · ▲31 ▼12</span></div>
+      <div class="tile r-bg2"><h5>Beverages – Alcoholic</h5><span class="v">−0.83%</span><span class="c">29 stocks · ▲10 ▼19</span></div>
+      <div class="tile n-bg"><h5>Telecom Services</h5><span class="v">+0.22%</span><span class="c">36 stocks · ▲19 ▼17</span></div>
+    </div>
+
+    <h2 class="sec">Concept boards <span class="muted small">— moomoo “Concepts” taxonomy, already available via plate API</span></h2>
+    <div class="concepts">
+      <span class="cchip"><b>AI Computing Power</b> <span class="up">+3.1%</span> · 84</span>
+      <span class="cchip"><b>Hyperscalers</b> <span class="up">+1.4%</span> · 12</span>
+      <span class="cchip"><b>GLP-1 Chain</b> <span class="dn">−1.2%</span> · 31</span>
+      <span class="cchip"><b>GPU Supply</b> <span class="up">+2.6%</span> · 47</span>
+      <span class="cchip"><b>Nuclear Power</b> <span class="up">+0.8%</span> · 26</span>
+      <span class="cchip"><b>REITs</b> <span class="dn">−0.4%</span> · 122</span>
+    </div>
+
+    <h2 class="sec">All industries <span class="muted small">— click a row to open the screener pre-filtered to that industry</span></h2>
+    <table>
+      <thead><tr><th class="l">Industry</th><th>Stocks</th><th>Adv / Decl</th><th>Avg %Chg</th><th>Σ Market Cap</th><th>Breadth</th><th></th></tr></thead>
+      <tbody>
+        <tr><td class="l">Semiconductors</td><td>61</td><td><span class="up">▲44</span> / <span class="dn">▼17</span></td><td class="pos">+2.84%</td><td>2.9T</td><td><span class="bar"><i style="left:50%;width:36%;background:var(--green)"></i></span></td><td class="l"><a href="#">Open in screener →</a></td></tr>
+        <tr><td class="l">Banks – Regional</td><td>248</td><td><span class="up">▲141</span> / <span class="dn">▼107</span></td><td class="pos">+0.91%</td><td>812B</td><td><span class="bar"><i style="left:50%;width:7%;background:var(--green)"></i></span></td><td class="l"><a href="#">Open in screener →</a></td></tr>
+        <tr><td class="l">Software – Infrastructure</td><td>173</td><td><span class="up">▲88</span> / <span class="dn">▼85</span></td><td class="pos">+0.12%</td><td>4.1T</td><td><span class="bar"><i style="left:50%;width:1.5%;background:#8b949e"></i></span></td><td class="l"><a href="#">Open in screener →</a></td></tr>
+        <tr><td class="l">Pharmaceuticals</td><td>312</td><td><span class="up">▲129</span> / <span class="dn">▼183</span></td><td class="neg">−0.64%</td><td>1.6T</td><td><span class="bar"><i style="left:50%;width:8.6%;background:var(--red)"></i></span></td><td class="l"><a href="#">Open in screener →</a></td></tr>
+        <tr><td class="l">Auto Manufacturers</td><td>38</td><td><span class="up">▲9</span> / <span class="dn">▼29</span></td><td class="neg">−1.92%</td><td>1.9T</td><td><span class="bar"><i style="left:50%;width:26%;background:var(--red)"></i></span></td><td class="l"><a href="#">Open in screener →</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════ VIEW 4: PRESET DEEP LINK ═══════════ -->
+<section class="view" id="v3">
+  <div class="crumbs">Screener › Recommended Screeners › <b>Penny Stocks</b> <span class="b-new">NEW</span></div>
+  <div class="h1">Penny Stocks</div>
+  <p class="muted" style="margin-top:6px">Spot undervalued, low-priced stocks for substantial returns.</p>
+  <p style="margin-top:6px"><b>Applied Filters:</b> <span class="muted">Stock Price ≤ $5, Market Cap ≤ $300 million, 30-Day Average Daily Trading Volume ≥ 100,000 shares, Revenue Growth (%) ≥ 10%, Net Income Growth (%) &gt; 5%, Debt to Assets Ratio ≤ 40%.</span> <span class="b-new">NEW</span></p>
+  <div class="row" style="margin-top:12px">
+    <button class="btn primary">Save Screener</button>
+    <button class="btn">Edit filters</button>
+    <span class="chip" style="margin-left:6px"><span class="fld">exec</span> server-side · matches moomoo.com/screener</span>
+    <span class="deeplink" style="margin-left:auto"><code>…/#/screener/preset/penny-stocks-0</code><button class="btn ghost small">Copy link</button><span class="b-new">NEW</span></span>
+  </div>
+  <div class="sel-chips"><b style="color:var(--muted); font-size:13px; margin-right:4px">Selected:</b>
+    <span class="chip">Market: US</span><span class="chip">Stock Price: ≤5.00</span><span class="chip">Market Value: ≤300.00M</span>
+    <span class="chip">Volume: ≥100.00K</span><span class="chip">Operating Revenue Growth: ≥10%</span>
+    <span class="chip">Net Profit Growth: &gt;5%</span><span class="chip">Debt to Asset Ratio: ≤40%</span>
+  </div>
+  <div class="panel" style="padding:0 16px 16px">
+    <div class="sumbar" style="margin-top:14px"><span>Result: <b>56</b> stocks</span><span><span class="up">▲ 31</span> / <span class="dn">▼ 25</span></span><span>avg %chg <b class="up">+2.10%</b></span><span class="b-new">NEW</span></div>
+    <table>
+      <thead><tr><th class="l">No.</th><th class="l">Symbol</th><th class="l">Stock Name</th><th>Price</th><th>% Chg</th><th>Chg</th><th>Market Cap</th><th>Volume</th>
+        <th>Net Profit GR <span class="precol">PRESET</span></th><th>Revenue GR <span class="precol">PRESET</span></th><th>Debt/Asset <span class="precol">PRESET</span></th><th>★</th></tr></thead>
+      <tbody>
+        <tr><td class="l">1</td><td class="l"><span class="sym">VIOT</span></td><td class="l nm">Viomi Technology</td><td>1.590</td><td class="pos">+17.78%</td><td class="pos">+0.240</td><td>107.04M</td><td>769.41K</td><td class="pos">137.53%</td><td class="pos">19.56%</td><td>35.91%</td><td class="star">☆</td></tr>
+        <tr><td class="l">2</td><td class="l"><span class="sym">MWYN</span></td><td class="l nm">Marwynn</td><td>1.0750</td><td class="pos">+11.36%</td><td class="pos">+0.1097</td><td>21.71M</td><td>18.21K</td><td class="pos">10.88%</td><td class="pos">427.50%</td><td>14.22%</td><td class="star">☆</td></tr>
+        <tr><td class="l">3</td><td class="l"><span class="sym">HLP</span></td><td class="l nm">Hongli</td><td>2.390</td><td class="pos">+8.14%</td><td class="pos">+0.180</td><td>178.63M</td><td>176.96K</td><td class="pos">203.25%</td><td class="pos">38.96%</td><td>19.89%</td><td class="star">☆</td></tr>
+        <tr><td class="l">4</td><td class="l"><span class="sym">SEER</span></td><td class="l nm">Seer Inc</td><td>2.030</td><td class="pos">+6.28%</td><td class="pos">+0.120</td><td>112.41M</td><td>699.07K</td><td class="pos">15.01%</td><td class="pos">16.99%</td><td>12.42%</td><td class="star">☆</td></tr>
+        <tr><td class="l">5</td><td class="l"><span class="sym">SCYX</span></td><td class="l nm">Scynexis</td><td>4.620</td><td class="neg">−0.43%</td><td class="neg">−0.020</td><td>45.97M</td><td>7.77M</td><td class="pos">59.56%</td><td class="pos">449.95%</td><td>16.35%</td><td class="star">☆</td></tr>
+      </tbody>
+    </table>
+    <div class="pager">« <span class="pg">‹</span> <span class="pg cur">1</span><span class="pg">2</span> <span class="pg">›</span> »</div>
+  </div>
+</section>
+
+<div class="foot">
+  Mockup only — data illustrative (live moomoo NZ web values captured 2026-09-29 for preset tables). Pair with <b>FEATURE-GAP.md</b> for the full inventory, gap list, feasibility verdicts, and phased plan. Nothing here is committed or implemented without your approval.
+</div>
+
+</div>
+<script>
+function show(i, btn){
+  document.querySelectorAll('.view').forEach((v,k)=>v.classList.toggle('active',k===i));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
